@@ -13,6 +13,7 @@ public class Movimentacao {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
+    // vai ter varios JoinColumn porque movimentação tem muita Foreign key
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "insumo_id", nullable = false)
     private Insumo insumo;
@@ -111,6 +112,7 @@ public class Movimentacao {
         return dataRegistro;
     }
 
+    // 0ffsetdatetime e pra guardar o horario exato da transação com fuso horario
     public void setDataRegistro(OffsetDateTime dataRegistro) {
         this.dataRegistro = dataRegistro;
     }
@@ -127,6 +129,7 @@ public class Movimentacao {
         return validade;
     }
 
+    // localdate e data e hora
     public void setValidade(LocalDate validade) {
         this.validade = validade;
     }

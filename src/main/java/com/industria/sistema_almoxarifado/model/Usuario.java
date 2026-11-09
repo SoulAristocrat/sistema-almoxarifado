@@ -1,11 +1,14 @@
 package com.industria.sistema_almoxarifado.model;
 
+// jakarta e pra traduzir o codigo java pro banco de dados
 import jakarta.persistence.*;
 
+// pra definir que e uma tabela relacional e associar a tabela usuario no banco
 @Entity
 @Table(name = "usuario")
 public class Usuario {
 
+    // diz que ID e a chave primaria
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
@@ -25,6 +28,7 @@ public class Usuario {
     public Usuario() {
     }
 
+    // getters e setters
     public Integer getId() {
         return id;
     }

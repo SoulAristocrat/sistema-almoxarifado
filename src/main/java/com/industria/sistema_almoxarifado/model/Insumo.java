@@ -22,7 +22,8 @@ public class Insumo {
 
     @Column(name = "estoque_minimo", nullable = false, precision = 10, scale = 3)
     private BigDecimal estoqueMinimo;
-
+// fetch lazy faz o seguinte:
+    // o spring so vai buscar os dados se for PEDIDO explicitamente, se nao for ele nao busca, poupa memoria e tempo
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "fornecedor_id", nullable = false)
     private Fornecedor fornecedor;
