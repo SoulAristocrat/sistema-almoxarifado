@@ -2,6 +2,7 @@ package com.industria.sistema_almoxarifado.repository;
 
 import com.industria.sistema_almoxarifado.model.Insumo;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -10,4 +11,11 @@ import java.util.List;
 public interface InsumoRepository extends JpaRepository<Insumo, Integer> {
 
     List<Insumo> findByAtivoTrue();
+
+    // isso aqui e pra impedir as aberrações de serem nomeadas tipo " hineken "
+    boolean existsByNomeIgnoreCase(String nome);
+
+    // esse aqui e resenha, ele vai buscar os insumos ativos onde o saldo atual ou atingiu ou ta minimo
+    @Query("SELECT i FROM Insumo i WHERE i.ativo = true AND i.quantidadeAtual <= i.estoqueMinimo")
+    List<Insumo> buscarEstoqueAbaixoDoMinimo();
 }
