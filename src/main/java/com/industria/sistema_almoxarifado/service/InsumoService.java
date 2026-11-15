@@ -1,5 +1,5 @@
 package com.industria.sistema_almoxarifado.service;
-
+import com.industria.sistema_almoxarifado.repository.MovimentacaoRepository;
 import com.industria.sistema_almoxarifado.model.Fornecedor;
 import com.industria.sistema_almoxarifado.model.Insumo;
 import com.industria.sistema_almoxarifado.repository.FornecedorRepository;
@@ -15,12 +15,17 @@ public class InsumoService {
 
     private final InsumoRepository insumoRepository;
     private final FornecedorRepository fornecedorRepository;
+    private final MovimentacaoRepository movimentacaoRepository;
 
-    public InsumoService(InsumoRepository insumoRepository,
-                         FornecedorRepository fornecedorRepository) {
-        this.insumoRepository = insumoRepository;
-        this.fornecedorRepository = fornecedorRepository;
-    }
+   public InsumoService(
+        InsumoRepository insumoRepository,
+        FornecedorRepository fornecedorRepository,
+        MovimentacaoRepository movimentacaoRepository) {
+
+    this.insumoRepository = insumoRepository;
+    this.fornecedorRepository = fornecedorRepository;
+    this.movimentacaoRepository = movimentacaoRepository;
+}
 
     @Transactional
     public Insumo salvar(Insumo insumo) {
@@ -104,4 +109,19 @@ public class InsumoService {
         insumo.setAtivo(true);
         insumoRepository.save(insumo);
     }
+    @Transactional
+public void excluir(Integer id) {
+
+    Insumo insumo = buscarPorId(id);
+
+    boolean possuiMovimentacoes =
+            movimentacaoRepository.existsByInsumo_Id(id);
+
+    if (possuiMovimentacoes) {
+        insumo.setAtivo(false);
+        insumoRepository.save(insumo);
+    } else {
+        insumoRepository.delete(insumo);
+    }
+}
 }
