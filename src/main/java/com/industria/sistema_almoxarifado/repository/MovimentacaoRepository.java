@@ -10,4 +10,6 @@ import java.util.List;
 public interface MovimentacaoRepository extends JpaRepository<Movimentacao, Integer> {
 
     List<Movimentacao> findByInsumoId(Integer insumoId);
+    
+    boolean existsByInsumo_Id(Integer insumoId);
 }
