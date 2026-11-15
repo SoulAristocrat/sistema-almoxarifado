@@ -39,21 +39,21 @@ public ResponseEntity<Fornecedor> atualizar(
   
     return ResponseEntity.ok(fornecedorAtualizado);
    }
-  @Transactional
+
   @PatchMapping("/{id}/inativar")
 public ResponseEntity<Void> inativar(@PathVariable Integer id) {
 
     fornecedorService.inativar(id);
     return ResponseEntity.noContent().build();
   }
-  @Transactional
+
     @PatchMapping("/{id}/reativar")
 public ResponseEntity<Void> reativar(@PathVariable Integer id) {
     fornecedorService.reativar(id);
 
     return ResponseEntity.noContent().build();
 }
-  @Transactional
+ 
 @DeleteMapping("/{id}")
 public ResponseEntity<Void> excluir(@PathVariable Integer id) {
     fornecedorService.excluir(id);
