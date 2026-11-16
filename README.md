@@ -5,37 +5,26 @@ API REST desenvolvida com Spring Boot 3 para gestão e controle de estoque de al
 ---
 
 ##  o que ja ta pronto
+Banco de Dados & Infraestrutura: Tabelas MySQL e application.properties.
 
-### 1. Banco de Dados & Infraestrutura
-- **Banco de Dados Relacional (MySQL):** Script SQL executado contendo a estrutura base de tabelas do sistema.
-- **Configuração da Aplicação:** Setup do projeto Java 17 (LTS), Spring Boot 3, Maven e conexão MySQL via `application.properties`.
+Camada Model (model): 5 entidades mapeadas com JPA, BigDecimal e FetchType.LAZY.
 
-### 2. Camada Model (`com.industria.sistema_almoxarifado.model`)
-Mapeamento Objeto-Relacional (ORM) com JPA/Hibernate das 5 entidades principais:
-- **`Usuario`:** Armazena operadores e gestores do sistema.
-- **`Setor`:** Setores industriais destinatários dos insumos (ex: Envasamento, Fermentação).
-- **`Fornecedor`:** Cadastro das empresas fornecedoras (CNPJ único).
-- **`Insumo`:** Registro das matérias-primas em estoque, limite mínimo (`estoqueMinimo`) e relacionamento com fornecedor (usando `BigDecimal` e `FetchType.LAZY`).
-- **`Movimentacao`:** Histórico auditável e imutável de entradas e saídas de estoque, contendo saldos anteriores/atuais, lote, validade, datas (`OffsetDateTime`), setor e usuário responsável.
+Camada Repository (repository): 5 interfaces com consultas customizadas (findByAtivoTrue, buscarEstoqueAbaixoDoMinimo, etc.).
 
-### 3. Camada Repository (`com.industria.sistema_almoxarifado.repository`)
-Interfaces de persistência que herdam do `JpaRepository`, prontas para abstrair operações no MySQL:
-- **`UsuarioRepository`:** Métodos de CRUD e buscas por login (`findByLogin`, `existsByLogin`).
-- **`SetorRepository`:** Métodos de CRUD e validação por nome (`findByNome`, `existsByNome`).
-- **`FornecedorRepository`:** Métodos de CRUD e validação por CNPJ (`findByCnpj`, `existsByCnpj`).
-- **`InsumoRepository`:** Métodos de CRUD e listagem de ativos (`findByAtivoTrue`).
-- **`MovimentacaoRepository`:** Métodos de CRUD e busca de histórico de movimentação por insumo (`findByInsumoId`).
-
----
+Camada Service (service): Regras de negócio, validações de duplicidade, Soft Delete e cálculo auditável de estoque nas 5 classes.
 
 ##  oq falta fazer
 
-1. **Camada DTO (`dto`):** Criar objetos de transferência de dados para entrada/saída das requisições e aplicar validações de formulário (`@NotNull`, `@NotBlank`, etc.).
-2. **Camada Service (`service`):** Implementar as regras de negócio do estoque (cálculo automático de saldos, impedimento de estoque negativo e validação de movimentações).
-3. **Segurança (`security`):** Configurar o Spring Security com tokens JWT para autenticação das rotas e criptografia de senhas (`BCryptPasswordEncoder`).
-4. **Camada Controller (`controller`):** Expor os endpoints REST HTTP (`GET`, `POST`, `PUT`, `DELETE`) para consumo da aplicação.
-5. **Tratamento de Exceções (`exception`):** Criar um manipulador global de erros (`@ControllerAdvice`) para retornar respostas HTTP padronizadas em JSON (400, 404, 422).
-6. **Testes do Sistema:** Testar as rotas da API em conjunto usando Postman ou Insomnia.
+Camada DTO (dto): Criar classes (ou records) de entrada (RequestDTO) e saída (ResponseDTO) com anotações de validação (@NotNull, @NotBlank, @Positive).
+Ponto de atenção: Como mapeamos os relacionamentos com FetchType.LAZY no model, se o Controller devolver a entidade pura direto no JSON, o Jackson (conversor JSON do Spring) vai estourar erro de serialização. Os DTOs evitam esse erro e impedem que a senha do usuário vaze nas respostas.
+Camada Controller (controller) — Em andamento: Concluir os endpoints REST (GET, POST, PUT, PATCH/DELETE) para os 5 recursos, recebendo e devolvendo os DTOs e delegando as ações para os Services.
+
+Tratamento Global de Exceções (exception): Criar uma classe com @RestControllerAdvice para interceptar as exceções que já colocamos nos Services (IllegalArgumentException e IllegalStateException) e devolver um JSON limpo com status HTTP 400 ou 422 em vez de um erro 500 genérico.
+
+Segurança (security): Configurar o Spring Security com autenticação via token JWT, liberar a rota de login e ativar a criptografia de senhas (BCryptPasswordEncoder) naquela linha que deixamos marcada no UsuarioService.
+
+Testes End-to-End: Validar o fluxo completo no Postman ou Insomnia (cadastro de usuário  login/token  cadastro de fornecedor, setor e insumo  entrada de estoque  saída e teste de bloqueio de saldo negativo).
+
 
 ---
 
