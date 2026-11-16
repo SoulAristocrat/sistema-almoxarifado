@@ -47,18 +47,4 @@ public ResponseEntity<Void> inativar(@PathVariable Integer id) {
     return ResponseEntity.noContent().build();
   }
 
-    @PatchMapping("/{id}/reativar")
-public ResponseEntity<Void> reativar(@PathVariable Integer id) {
-    fornecedorService.reativar(id);
-
-    return ResponseEntity.noContent().build();
-}
- 
-@DeleteMapping("/{id}")
-public ResponseEntity<Void> excluir(@PathVariable Integer id) {
-    fornecedorService.excluir(id);
-
-    return ResponseEntity.noContent().build();
-}
-  
 }
