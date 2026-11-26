@@ -26,8 +26,8 @@ public class FornecedorController {
     }
 
     @GetMapping
-    public ResponseEntity<List<Fornecedor>> listarTodos() {
-        List<Fornecedor> fornecedores = fornecedorService.listarTodos();
+    public ResponseEntity<List<Fornecedor>> listarAtivos() {
+        List<Fornecedor> fornecedores = fornecedorService.listarAtivos();
         return ResponseEntity.ok(fornecedores);
     }
 
@@ -41,7 +41,6 @@ public class FornecedorController {
     public ResponseEntity<Fornecedor> atualizar(
             @PathVariable Integer id,
             @RequestBody Fornecedor fornecedor) {
-        fornecedorService.buscarPorId(id);
         fornecedor.setId(id);
         Fornecedor fornecedorAtualizado = fornecedorService.salvar(fornecedor);
 
@@ -55,4 +54,9 @@ public class FornecedorController {
         return ResponseEntity.noContent().build();
     }
 
+    @PatchMapping("/{id}/reativar")
+    public ResponseEntity<Void> reativar(@PathVariable Integer id) {
+        fornecedorService.reativar(id);
+        return ResponseEntity.noContent().build();
+    }
 }

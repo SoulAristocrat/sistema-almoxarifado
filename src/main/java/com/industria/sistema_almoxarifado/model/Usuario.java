@@ -3,6 +3,9 @@ package com.industria.sistema_almoxarifado.model;
 // jakarta e pra traduzir o codigo java pro banco de dados
 import jakarta.persistence.*;
 
+// pra esconder a senha e evitar bug no put de usuario
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 // pra definir que e uma tabela relacional e associar a tabela usuario no banco
 @Entity
 @Table(name = "usuario")
@@ -20,6 +23,8 @@ public class Usuario {
     private String login;
 
     @Column(nullable = false)
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
+    // esconde a senha xdxdxdxd ( LENDA  da cybersegurança (Eu) )
     private String senha;
 
     @Column(nullable = false)

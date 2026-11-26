@@ -38,7 +38,6 @@ public class SetorController {
     }
     @PutMapping("/{id}")
     public ResponseEntity<Setor> atualizar(@PathVariable Integer id,@RequestBody Setor setor){
-        setorService.buscarPorId(id);
         setor.setId(id);
         Setor setorAtualizado=setorService.salvar(setor);
         return ResponseEntity.ok(setorAtualizado);

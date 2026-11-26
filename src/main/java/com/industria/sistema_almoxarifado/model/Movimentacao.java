@@ -1,10 +1,11 @@
 package com.industria.sistema_almoxarifado.model;
 
-import com.industria.sistema_almoxarifado.enums.TipoMovimentação;
+import com.industria.sistema_almoxarifado.enums.TipoMovimentacao;
 import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 
 @Entity
@@ -18,21 +19,24 @@ public class Movimentacao {
     // vai ter varios JoinColumn porque movimentação tem muita Foreign key
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "insumo_id", nullable = false)
+    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
     private Insumo insumo;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 10)
-    private TipoMovimentação tipo;
+    private TipoMovimentacao tipo;
 
     @Column(nullable = false, precision = 10, scale = 3)
     private BigDecimal quantidade;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "setor_id")
+    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
     private Setor setor;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "usuario_id", nullable = false)
+    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
     private Usuario usuario;
 
     @Column(name = "data_movimentacao", nullable = false)
@@ -71,11 +75,11 @@ public class Movimentacao {
         this.insumo = insumo;
     }
 
-    public TipoMovimentação getTipo() {
+    public TipoMovimentacao getTipo() {
         return tipo;
     }
 
-    public void setTipo(TipoMovimentação tipo) {
+    public void setTipo(TipoMovimentacao tipo) {
         this.tipo = tipo;
     }
 

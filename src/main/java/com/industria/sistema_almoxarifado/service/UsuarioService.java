@@ -2,13 +2,15 @@ package com.industria.sistema_almoxarifado.service;
 
 import com.industria.sistema_almoxarifado.model.Usuario;
 import com.industria.sistema_almoxarifado.repository.UsuarioRepository;
-import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
+
 @Service
 public class UsuarioService {
+
     private final UsuarioRepository usuarioRepository;
 
     public UsuarioService(UsuarioRepository usuarioRepository) {
@@ -25,9 +27,8 @@ public class UsuarioService {
             throw new IllegalArgumentException("O login é obrigatório.");
         }
 
-
+        usuario.setNome(usuario.getNome().trim());
         usuario.setLogin(usuario.getLogin().trim().toLowerCase());
-
 
         if (usuario.getId() == null) {
             if (usuarioRepository.existsByLogin(usuario.getLogin())) {
@@ -36,17 +37,27 @@ public class UsuarioService {
             if (usuario.getSenha() == null || usuario.getSenha().isBlank()) {
                 throw new IllegalArgumentException("A senha é obrigatória para novos cadastros.");
             }
+            if (usuario.getAtivo() == null) {
+                usuario.setAtivo(true);
+            }
         } else {
+            Usuario usuarioBanco = buscarPorId(usuario.getId());
+
             Optional<Usuario> usuarioExistente = usuarioRepository.findByLogin(usuario.getLogin());
             if (usuarioExistente.isPresent() && !usuarioExistente.get().getId().equals(usuario.getId())) {
                 throw new IllegalArgumentException("Já existe outro usuário utilizando o login '" + usuario.getLogin() + "'.");
             }
-        }
 
-        if (usuario.getAtivo() == null) {
-            usuario.setAtivo(true);
-        }
+            // Se o cliente não mandar uma senha nova, a que já está no banco fica preservada
+            if (usuario.getSenha() == null || usuario.getSenha().isBlank()) {
+                usuario.setSenha(usuarioBanco.getSenha());
+            }
 
+            // Se não informar o status na edição, mantém o que já está no banco
+            if (usuario.getAtivo() == null) {
+                usuario.setAtivo(usuarioBanco.getAtivo());
+            }
+        }
 
         return usuarioRepository.save(usuario);
     }
@@ -78,4 +89,3 @@ public class UsuarioService {
         usuarioRepository.save(usuario);
     }
 }
-
