@@ -57,7 +57,7 @@ public class MovimentacaoService {
         }
 
         // 3. Busca e validação de status do Insumo e Usuário
-        Insumo insumo = insumoRepository.findById(movimentacao.getInsumo().getId())
+        Insumo insumo = insumoRepository.buscarPorIdComLock(movimentacao.getInsumo().getId())
                 .orElseThrow(() -> new IllegalArgumentException("Insumo não encontrado com o ID fornecido."));
 
         if (Boolean.FALSE.equals(insumo.getAtivo())) {
