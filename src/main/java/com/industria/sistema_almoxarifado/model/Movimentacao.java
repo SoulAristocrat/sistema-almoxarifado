@@ -1,9 +1,11 @@
 package com.industria.sistema_almoxarifado.model;
 
+import com.industria.sistema_almoxarifado.enums.TipoMovimentação;
 import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
+
 
 @Entity
 @Table(name = "movimentacao")
@@ -18,8 +20,9 @@ public class Movimentacao {
     @JoinColumn(name = "insumo_id", nullable = false)
     private Insumo insumo;
 
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 10)
-    private String tipo;
+    private TipoMovimentação tipo;
 
     @Column(nullable = false, precision = 10, scale = 3)
     private BigDecimal quantidade;
@@ -68,11 +71,11 @@ public class Movimentacao {
         this.insumo = insumo;
     }
 
-    public String getTipo() {
+    public TipoMovimentação getTipo() {
         return tipo;
     }
 
-    public void setTipo(String tipo) {
+    public void setTipo(TipoMovimentação tipo) {
         this.tipo = tipo;
     }
 

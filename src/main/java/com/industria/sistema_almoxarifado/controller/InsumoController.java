@@ -65,11 +65,4 @@ public ResponseEntity<Void> reativar(@PathVariable Integer id) {
 
     return ResponseEntity.noContent().build();
 }
-    @DeleteMapping("/{id}")
-public ResponseEntity<Void> excluir(@PathVariable Integer id) {
-
-    insumoService.excluir(id);
-
-    return ResponseEntity.noContent().build();
-}
 }
