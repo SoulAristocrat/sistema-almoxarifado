@@ -3,10 +3,11 @@ package com.industria.sistema_almoxarifado.service;
 import com.industria.sistema_almoxarifado.model.Usuario;
 import com.industria.sistema_almoxarifado.repository.UsuarioRepository;
 import jakarta.transaction.Transactional;
+import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Optional;
-
+@Service
 public class UsuarioService {
     private final UsuarioRepository usuarioRepository;
 
