@@ -1,6 +1,6 @@
 package com.industria.sistema_almoxarifado.service;
 
-import com.industria.sistema_almoxarifado.enums.TipoMovimentação;
+import com.industria.sistema_almoxarifado.enums.TipoMovimentacao;
 import com.industria.sistema_almoxarifado.model.Insumo;
 import com.industria.sistema_almoxarifado.model.Movimentacao;
 import com.industria.sistema_almoxarifado.model.Setor;
@@ -79,11 +79,11 @@ public class MovimentacaoService {
         BigDecimal quantidade = movimentacao.getQuantidade();
         BigDecimal saldoAtual;
 
-        if (movimentacao.getTipo() == TipoMovimentação.ENTRADA) {
+        if (movimentacao.getTipo() == TipoMovimentacao.ENTRADA) {
             saldoAtual = saldoAnterior.add(quantidade);
             movimentacao.setSetor(null); // Entrada vem de fornecedor, não vai para setor
 
-        } else if (movimentacao.getTipo() == TipoMovimentação.SAIDA) {
+        } else if (movimentacao.getTipo() == TipoMovimentacao.SAIDA) {
             if (movimentacao.getSetor() == null || movimentacao.getSetor().getId() == null) {
                 throw new IllegalArgumentException("O setor de destino é obrigatório para movimentações de saída.");
             }

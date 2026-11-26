@@ -2,6 +2,7 @@ package com.industria.sistema_almoxarifado.model;
 
 import jakarta.persistence.*;
 import java.math.BigDecimal;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 @Entity
 @Table(name = "insumo")
@@ -26,6 +27,7 @@ public class Insumo {
     // o spring so vai buscar os dados se for PEDIDO explicitamente, se nao for ele nao busca, poupa memoria e tempo
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "fornecedor_id", nullable = false)
+    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
     private Fornecedor fornecedor;
 
     @Column(nullable = false)

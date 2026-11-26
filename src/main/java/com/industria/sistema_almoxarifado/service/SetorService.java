@@ -39,21 +39,24 @@ public class SetorService {
             if (setorRepository.existsByNome(setor.getNome())) {
                 throw new IllegalArgumentException("Já existe um setor cadastrado com o nome '" + setor.getNome() + "'.");
             }
-        } else {
-            // Caso seja uma edição (id != null), garante que não conflite com outro setor existente
-            Optional<Setor> setorExistente = setorRepository.findByNome(setor.getNome());
-            if (setorExistente.isPresent() && !setorExistente.get().getId().equals(setor.getId())) {
-                throw new IllegalArgumentException("Já existe outro setor cadastrado com o nome '" + setor.getNome() + "'.");
-            }
+        }  else {
+        Setor setorBanco = buscarPorId(setor.getId());
+
+        Optional<Setor> setorExistente = setorRepository.findByNome(setor.getNome());
+        if (setorExistente.isPresent() && !setorExistente.get().getId().equals(setor.getId())) {
+            throw new IllegalArgumentException("Já existe outro setor cadastrado com o nome '" + setor.getNome() + "'.");
         }
 
-        // Garantia de status padrão ao criar
         if (setor.getAtivo() == null) {
-            setor.setAtivo(true);
+            setor.setAtivo(setorBanco.getAtivo());
         }
+    }
 
-        // 3. Persistência no banco
-        return setorRepository.save(setor);
+if (setor.getAtivo() == null) {
+        setor.setAtivo(true);
+    }
+
+return setorRepository.save(setor);
     }
 
     /**

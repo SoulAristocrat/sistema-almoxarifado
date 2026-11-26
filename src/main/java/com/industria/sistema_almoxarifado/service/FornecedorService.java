@@ -17,31 +17,54 @@ public class FornecedorService {
 
     @Transactional
     public Fornecedor salvar(Fornecedor fornecedor) {
+        if (fornecedor.getNome() == null || fornecedor.getNome().isBlank()) {
+            throw new IllegalArgumentException("O nome do fornecedor é obrigatório.");
+        }
+        fornecedor.setNome(fornecedor.getNome().trim());
+
         if (fornecedor.getCnpj() == null || fornecedor.getCnpj().isBlank()) {
             throw new IllegalArgumentException("O CNPJ do fornecedor é obrigatório.");
         }
-        fornecedor.setCnpj(fornecedor.getCnpj().trim());
+
+        // Remove pontos, barra, traço e espaços, deixando só os 14 números
+        String cnpjLimpo = fornecedor.getCnpj().replaceAll("\\D", "");
+        if (cnpjLimpo.length() != 14) {
+            throw new IllegalArgumentException("O CNPJ deve conter exatamente 14 dígitos numéricos.");
+        }
+        fornecedor.setCnpj(cnpjLimpo);
+        // --- FIM DO TRECHO ALTERADO ---
 
         if (fornecedor.getId() == null) {
             if (fornecedorRepository.existsByCnpj(fornecedor.getCnpj())) {
                 throw new IllegalArgumentException("Já existe um fornecedor cadastrado com este CNPJ.");
             }
-        } else {
-            Optional<Fornecedor> fornecedorExistente = fornecedorRepository.findByCnpj(fornecedor.getCnpj());
-            if (fornecedorExistente.isPresent() && !fornecedorExistente.get().getId().equals(fornecedor.getId())) {
-                throw new IllegalArgumentException("Já existe outro fornecedor cadastrado com este CNPJ.");
-            }
+        }  else {
+        Fornecedor fornecedorBanco = buscarPorId(fornecedor.getId());
+
+        Optional<Fornecedor> fornecedorExistente = fornecedorRepository.findByCnpj(fornecedor.getCnpj());
+        if (fornecedorExistente.isPresent() && !fornecedorExistente.get().getId().equals(fornecedor.getId())) {
+            throw new IllegalArgumentException("Já existe outro fornecedor cadastrado com este CNPJ.");
         }
 
         if (fornecedor.getAtivo() == null) {
-            fornecedor.setAtivo(true);
+            fornecedor.setAtivo(fornecedorBanco.getAtivo());
         }
+    }
+
+        if (fornecedor.getAtivo() == null) {
+        fornecedor.setAtivo(true);
+    }
 
         return fornecedorRepository.save(fornecedor);
-    }
+}
+
 
     public List<Fornecedor> listarTodos() {
         return fornecedorRepository.findAll();
+    }
+
+    public List<Fornecedor> listarAtivos() {
+        return fornecedorRepository.findByAtivoTrue();
     }
 
     public Fornecedor buscarPorId(Integer id) {

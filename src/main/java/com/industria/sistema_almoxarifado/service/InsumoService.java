@@ -9,6 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class InsumoService {
@@ -70,11 +71,20 @@ public class InsumoService {
             if (insumo.getAtivo() == null) {
                 insumo.setAtivo(true);
             }
-        } else {
+        }  else {
+        Insumo insumoBanco = buscarPorId(insumo.getId());
 
-            Insumo insumoBanco = buscarPorId(insumo.getId());
-            insumo.setQuantidadeAtual(insumoBanco.getQuantidadeAtual());
+        Optional<Insumo> insumoExistente = insumoRepository.findByNomeIgnoreCase(insumo.getNome());
+        if (insumoExistente.isPresent() && !insumoExistente.get().getId().equals(insumo.getId())) {
+            throw new IllegalArgumentException("Já existe outro insumo cadastrado com este nome.");
         }
+
+        insumo.setQuantidadeAtual(insumoBanco.getQuantidadeAtual());
+
+        if (insumo.getAtivo() == null) {
+            insumo.setAtivo(insumoBanco.getAtivo());
+        }
+    }
 
         return insumoRepository.save(insumo);
     }

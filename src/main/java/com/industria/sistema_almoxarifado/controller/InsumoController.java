@@ -17,6 +17,7 @@ public class InsumoController {
 @PostMapping
 public ResponseEntity<Insumo> salvar(
         @RequestBody Insumo insumo) {
+    insumo.setId(null);
 
     Insumo novoInsumo = insumoService.salvar(insumo);
 
@@ -47,7 +48,6 @@ public ResponseEntity<List<Insumo>> listarEstoqueBaixo() {
 public ResponseEntity<Insumo> atualizar(
         @PathVariable Integer id,
         @RequestBody Insumo insumo) {
-    insumoService.buscarPorId(id);
     insumo.setId(id);
     Insumo insumoAtualizado = insumoService.salvar(insumo);
 
@@ -65,4 +65,10 @@ public ResponseEntity<Void> reativar(@PathVariable Integer id) {
 
     return ResponseEntity.noContent().build();
 }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> excluir(@PathVariable Integer id) {
+        insumoService.excluir(id);
+        return ResponseEntity.noContent().build();
+    }
 }

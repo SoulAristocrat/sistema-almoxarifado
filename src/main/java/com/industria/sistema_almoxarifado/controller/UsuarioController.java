@@ -39,7 +39,6 @@ public class UsuarioController {
     @PutMapping("/{id}")
     public ResponseEntity<Usuario> atualizar(@PathVariable Integer id,
                                              @RequestBody Usuario usuario) {
-        usuarioService.buscarPorId(id);
         usuario.setId(id);
         Usuario usuarioAtualizado = usuarioService.salvar(usuario);
         return ResponseEntity.ok(usuarioAtualizado);
