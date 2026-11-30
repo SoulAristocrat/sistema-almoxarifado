@@ -15,15 +15,11 @@ Camada Service (service): Regras de negócio, validações de duplicidade, Soft 
 
 ##  oq falta fazer
 
-Camada DTO (dto): Criar classes (ou records) de entrada (RequestDTO) e saída (ResponseDTO) com anotações de validação (@NotNull, @NotBlank, @Positive).
-Ponto de atenção: Como mapeamos os relacionamentos com FetchType.LAZY no model, se o Controller devolver a entidade pura direto no JSON, o Jackson (conversor JSON do Spring) vai estourar erro de serialização. Os DTOs evitam esse erro e impedem que a senha do usuário vaze nas respostas.
-Camada Controller (controller) — Em andamento: Concluir os endpoints REST (GET, POST, PUT, PATCH/DELETE) para os 5 recursos, recebendo e devolvendo os DTOs e delegando as ações para os Services.
+## 🚧 O que falta fazer (Roadmap)
 
-Tratamento Global de Exceções (exception): Criar uma classe com @RestControllerAdvice para interceptar as exceções que já colocamos nos Services (IllegalArgumentException e IllegalStateException) e devolver um JSON limpo com status HTTP 400 ou 422 em vez de um erro 500 genérico.
-
-Segurança (security): Configurar o Spring Security com autenticação via token JWT, liberar a rota de login e ativar a criptografia de senhas (BCryptPasswordEncoder) naquela linha que deixamos marcada no UsuarioService.
-
-Testes End-to-End: Validar o fluxo completo no Postman ou Insomnia (cadastro de usuário  login/token  cadastro de fornecedor, setor e insumo  entrada de estoque  saída e teste de bloqueio de saldo negativo).
+- **Finalização dos Controllers (`controller`):** Concluir os endpoints REST restantes (`GET`, `POST`, `PUT`, `PATCH`/`DELETE`) para os 5 recursos (`Fornecedor`, `Insumo`, `Setor`, `Usuario` e `Movimentacao`).
+- **Segurança (`security`):** Configurar o Spring Security com autenticação via token JWT, liberar a rota de login e ativar a criptografia de senhas (`BCryptPasswordEncoder`) no `UsuarioService`.
+- **Testes End-to-End:** Validar o fluxo completo no Postman ou Insomnia (cadastro de usuário, login/token, cadastro de fornecedor, setor e insumo, entrada de estoque, saída e teste de bloqueio de saldo negativo).
 
 
 ---
