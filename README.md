@@ -13,9 +13,8 @@ Camada Repository (repository): 5 interfaces com consultas customizadas (findByA
 
 Camada Service (service): Regras de negócio, validações de duplicidade, Soft Delete e cálculo auditável de estoque nas 5 classes.
 
-##  oq falta fazer
 
-## 🚧 O que falta fazer (Roadmap)
+##  O que falta fazer
 
 - **Finalização dos Controllers (`controller`):** Concluir os endpoints REST restantes (`GET`, `POST`, `PUT`, `PATCH`/`DELETE`) para os 5 recursos (`Fornecedor`, `Insumo`, `Setor`, `Usuario` e `Movimentacao`).
 - **Segurança (`security`):** Configurar o Spring Security com autenticação via token JWT, liberar a rota de login e ativar a criptografia de senhas (`BCryptPasswordEncoder`) no `UsuarioService`.
