@@ -4,7 +4,7 @@ API REST desenvolvida com Spring Boot 3 para gestão e controle de estoque de al
 
 ---
 
-##  o que ja ta pronto
+##  O que ja está pronto
 Banco de Dados & Infraestrutura: Tabelas MySQL e application.properties.
 
 Camada Model (model): 5 entidades mapeadas com JPA, BigDecimal e FetchType.LAZY.
