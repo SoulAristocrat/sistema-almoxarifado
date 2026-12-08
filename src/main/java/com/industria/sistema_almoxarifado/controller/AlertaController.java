@@ -12,7 +12,6 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/alertas")
 public class AlertaController {
-
     private final InsumoService insumoService;
 
     public AlertaController(InsumoService insumoService) {
