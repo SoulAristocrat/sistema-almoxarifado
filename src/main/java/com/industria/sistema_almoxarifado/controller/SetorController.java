@@ -1,7 +1,11 @@
 package com.industria.sistema_almoxarifado.controller;
 
+import com.industria.sistema_almoxarifado.dto.SetorCreateRequestDTO;
+import com.industria.sistema_almoxarifado.dto.SetorResponseDTO;
+import com.industria.sistema_almoxarifado.dto.SetorUpdateRequestDTO;
 import com.industria.sistema_almoxarifado.model.Setor;
 import com.industria.sistema_almoxarifado.service.SetorService;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -13,47 +17,45 @@ public class SetorController {
 
     private final SetorService setorService;
 
-    public SetorController(SetorService setorService){
-        this.setorService=setorService;
+    public SetorController(SetorService setorService) {
+        this.setorService = setorService;
     }
 
     @PostMapping
-    public ResponseEntity<Setor> salvar(@RequestBody Setor setor){
-        setor.setId(null);
-        Setor novoSetor=setorService.salvar(setor);
-        return ResponseEntity.status(201).body(novoSetor);
+    public ResponseEntity<SetorResponseDTO> salvar(@Valid @RequestBody SetorCreateRequestDTO dto) {
+        Setor setor = new Setor();
+        setor.setNome(dto.nome());
+        setor.setDescricao(dto.descricao());
+
+        Setor novoSetor = setorService.salvar(setor);
+        return ResponseEntity.status(201).body(SetorResponseDTO.fromEntity(novoSetor));
     }
 
     @GetMapping
-
-    public ResponseEntity<List<Setor>> listarAtivos(){
-        List<Setor> setores=setorService.listarAtivos();
+    public ResponseEntity<List<SetorResponseDTO>> listarAtivos() {
+        List<SetorResponseDTO> setores = setorService.listarAtivos()
+                .stream()
+                .map(SetorResponseDTO::fromEntity)
+                .toList();
         return ResponseEntity.ok(setores);
     }
+
     @GetMapping("/{id}")
-    // esse @pathvariable guarda o ID que o ususario mandar la no http
-    public ResponseEntity<Setor> buscarPorId(@PathVariable Integer id) {
-        Setor setor= setorService.buscarPorId(id);
-        return ResponseEntity.ok(setor);
+    public ResponseEntity<SetorResponseDTO> buscarPorId(@PathVariable Integer id) {
+        Setor setor = setorService.buscarPorId(id);
+        return ResponseEntity.ok(SetorResponseDTO.fromEntity(setor));
     }
+
     @PutMapping("/{id}")
-    public ResponseEntity<Setor> atualizar(@PathVariable Integer id,@RequestBody Setor setor){
+    public ResponseEntity<SetorResponseDTO> atualizar(@PathVariable Integer id,
+                                                      @Valid @RequestBody SetorUpdateRequestDTO dto) {
+        Setor setor = new Setor();
         setor.setId(id);
-        Setor setorAtualizado=setorService.salvar(setor);
-        return ResponseEntity.ok(setorAtualizado);
+        setor.setNome(dto.nome());
+        setor.setDescricao(dto.descricao());
+        setor.setAtivo(dto.ativo());
+
+        Setor setorAtualizado = setorService.salvar(setor);
+        return ResponseEntity.ok(SetorResponseDTO.fromEntity(setorAtualizado));
     }
-
-    @PatchMapping("/{id}/inativar")
-    public ResponseEntity<Void> inativar(@PathVariable Integer id){
-        setorService.inativar(id);
-            return ResponseEntity.noContent().build();
-    }
-
-    @PatchMapping("/{id}/reativar")
-        public ResponseEntity<Void> reativar(@PathVariable Integer id){
-            setorService.reativar(id);
-            return ResponseEntity.noContent().build();
-        }
-    }
-
-
+}

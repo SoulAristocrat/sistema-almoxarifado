@@ -1,7 +1,11 @@
 package com.industria.sistema_almoxarifado.controller;
 
+import com.industria.sistema_almoxarifado.dto.UsuarioCreateRequestDTO;
+import com.industria.sistema_almoxarifado.dto.UsuarioResponseDTO;
+import com.industria.sistema_almoxarifado.dto.UsuarioUpdateRequestDTO;
 import com.industria.sistema_almoxarifado.model.Usuario;
 import com.industria.sistema_almoxarifado.service.UsuarioService;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -18,41 +22,47 @@ public class UsuarioController {
     }
 
     @PostMapping
-    public ResponseEntity<Usuario> salvar(@RequestBody Usuario usuario) {
-        usuario.setId(null);
+    public ResponseEntity<UsuarioResponseDTO> salvar(@Valid @RequestBody UsuarioCreateRequestDTO dto) {
+        Usuario usuario = new Usuario();
+        usuario.setNome(dto.nome());
+        usuario.setLogin(dto.login());
+        usuario.setSenha(dto.senha());
+
         Usuario novoUsuario = usuarioService.salvar(usuario);
-        return ResponseEntity.status(201).body(novoUsuario);
+        return ResponseEntity.status(201).body(UsuarioResponseDTO.fromEntity(novoUsuario));
     }
 
     @GetMapping
-    public ResponseEntity<List<Usuario>> listarAtivos() {
-        List<Usuario> usuarios = usuarioService.listarAtivos();
+    public ResponseEntity<List<UsuarioResponseDTO>> listarAtivos() {
+        List<UsuarioResponseDTO> usuarios = usuarioService.listarAtivos()
+                .stream()
+                .map(UsuarioResponseDTO::fromEntity)
+                .toList();
         return ResponseEntity.ok(usuarios);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Usuario> buscarPorId(@PathVariable Integer id) {
+    public ResponseEntity<UsuarioResponseDTO> buscarPorId(@PathVariable Integer id) {
         Usuario usuario = usuarioService.buscarPorId(id);
-        return ResponseEntity.ok(usuario);
+        return ResponseEntity.ok(UsuarioResponseDTO.fromEntity(usuario));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Usuario> atualizar(@PathVariable Integer id,
-                                             @RequestBody Usuario usuario) {
+    public ResponseEntity<UsuarioResponseDTO> atualizar(@PathVariable Integer id,
+                                                        @Valid @RequestBody UsuarioUpdateRequestDTO dto) {
+        Usuario usuario = new Usuario();
         usuario.setId(id);
+        usuario.setNome(dto.nome());
+        usuario.setLogin(dto.login());
+        usuario.setAtivo(dto.ativo());
+
         Usuario usuarioAtualizado = usuarioService.salvar(usuario);
-        return ResponseEntity.ok(usuarioAtualizado);
+        return ResponseEntity.ok(UsuarioResponseDTO.fromEntity(usuarioAtualizado));
     }
 
-    @PatchMapping("/{id}/inativar")
+    @DeleteMapping("/{id}")
     public ResponseEntity<Void> inativar(@PathVariable Integer id) {
         usuarioService.inativar(id);
-        return ResponseEntity.noContent().build();
-    }
-
-    @PatchMapping("/{id}/reativar")
-    public ResponseEntity<Void> reativar(@PathVariable Integer id) {
-        usuarioService.reativar(id);
         return ResponseEntity.noContent().build();
     }
 }
