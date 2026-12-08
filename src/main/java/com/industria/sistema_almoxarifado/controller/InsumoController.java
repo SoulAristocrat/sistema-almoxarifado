@@ -1,8 +1,15 @@
 package com.industria.sistema_almoxarifado.controller;
+
+import com.industria.sistema_almoxarifado.dto.InsumoCreateRequestDTO;
+import com.industria.sistema_almoxarifado.dto.InsumoResponseDTO;
+import com.industria.sistema_almoxarifado.dto.InsumoUpdateRequestDTO;
+import com.industria.sistema_almoxarifado.model.Fornecedor;
 import com.industria.sistema_almoxarifado.model.Insumo;
 import com.industria.sistema_almoxarifado.service.InsumoService;
-import org.springframework.web.bind.annotation.*;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
 import java.util.List;
 
 @RestController
@@ -14,57 +21,54 @@ public class InsumoController {
     public InsumoController(InsumoService insumoService) {
         this.insumoService = insumoService;
     }
-@PostMapping
-public ResponseEntity<Insumo> salvar(
-        @RequestBody Insumo insumo) {
-    insumo.setId(null);
 
-    Insumo novoInsumo = insumoService.salvar(insumo);
+    @PostMapping
+    public ResponseEntity<InsumoResponseDTO> salvar(@Valid @RequestBody InsumoCreateRequestDTO dto) {
+        Fornecedor fornecedor = new Fornecedor();
+        fornecedor.setId(dto.fornecedorId());
 
-    return ResponseEntity.status(201).body(novoInsumo);
-}
-  @GetMapping
-public ResponseEntity<List<Insumo>> listarTodos() {
+        Insumo insumo = new Insumo();
+        insumo.setNome(dto.nome());
+        insumo.setUnidadeMedida(dto.unidadeMedida());
+        insumo.setEstoqueMinimo(dto.estoqueMinimo());
+        insumo.setFornecedor(fornecedor);
 
-    List<Insumo> insumos = insumoService.listarAtivos();
+        Insumo novoInsumo = insumoService.salvar(insumo);
+        return ResponseEntity.status(201).body(InsumoResponseDTO.fromEntity(novoInsumo));
+    }
 
-    return ResponseEntity.ok(insumos);
-}
-  @GetMapping("/{id}")
-public ResponseEntity<Insumo> buscarPorId(@PathVariable Integer id) {
+    @GetMapping
+    public ResponseEntity<List<InsumoResponseDTO>> listarTodos() {
+        List<InsumoResponseDTO> insumos = insumoService.listarAtivos()
+                .stream()
+                .map(InsumoResponseDTO::fromEntity)
+                .toList();
+        return ResponseEntity.ok(insumos);
+    }
 
-    Insumo insumo = insumoService.buscarPorId(id);
+    @GetMapping("/{id}")
+    public ResponseEntity<InsumoResponseDTO> buscarPorId(@PathVariable Integer id) {
+        Insumo insumo = insumoService.buscarPorId(id);
+        return ResponseEntity.ok(InsumoResponseDTO.fromEntity(insumo));
+    }
 
-    return ResponseEntity.ok(insumo);
-}
-  @GetMapping("/estoque-baixo")
-public ResponseEntity<List<Insumo>> listarEstoqueBaixo() {
+    @PutMapping("/{id}")
+    public ResponseEntity<InsumoResponseDTO> atualizar(@PathVariable Integer id,
+                                                       @Valid @RequestBody InsumoUpdateRequestDTO dto) {
+        Fornecedor fornecedor = new Fornecedor();
+        fornecedor.setId(dto.fornecedorId());
 
-    List<Insumo> insumos = insumoService.listarEstoqueBaixo();
+        Insumo insumo = new Insumo();
+        insumo.setId(id);
+        insumo.setNome(dto.nome());
+        insumo.setUnidadeMedida(dto.unidadeMedida());
+        insumo.setEstoqueMinimo(dto.estoqueMinimo());
+        insumo.setFornecedor(fornecedor);
+        insumo.setAtivo(dto.ativo());
 
-    return ResponseEntity.ok(insumos);
-}
-  @PutMapping("/{id}")
-public ResponseEntity<Insumo> atualizar(
-        @PathVariable Integer id,
-        @RequestBody Insumo insumo) {
-    insumo.setId(id);
-    Insumo insumoAtualizado = insumoService.salvar(insumo);
-
-    return ResponseEntity.ok(insumoAtualizado);
-}
-  @PatchMapping("/{id}/inativar")
-public ResponseEntity<Void> inativar(@PathVariable Integer id) {
-    insumoService.inativar(id);
-
-    return ResponseEntity.noContent().build();
-}
-  @PatchMapping("/{id}/reativar")
-public ResponseEntity<Void> reativar(@PathVariable Integer id) {
-    insumoService.reativar(id);
-
-    return ResponseEntity.noContent().build();
-}
+        Insumo insumoAtualizado = insumoService.salvar(insumo);
+        return ResponseEntity.ok(InsumoResponseDTO.fromEntity(insumoAtualizado));
+    }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> excluir(@PathVariable Integer id) {

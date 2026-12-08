@@ -5,6 +5,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 
 import java.time.OffsetDateTime;
 
@@ -51,6 +52,22 @@ public class GlobalExceptionHandler {
                 HttpStatus.BAD_REQUEST.value(),
                 "Erro na leitura do JSON",
                 "Verifique a sintaxe do JSON enviado ou os valores permitidos (ex: 'ENTRADA' ou 'SAIDA')."
+        );
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(corpo);
+    }
+    // 400 Bad Request: falhas nas anotações @Valid dos DTOs (@NotBlank, @NotNull, @Size, @Positive)
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ErroResponse> tratarValidacaoDto(MethodArgumentNotValidException ex) {
+        String mensagem = ex.getBindingResult().getFieldErrors().stream()
+                .findFirst()
+                .map(erro -> erro.getDefaultMessage())
+                .orElse("Dados de entrada inválidos.");
+
+        ErroResponse corpo = new ErroResponse(
+                OffsetDateTime.now(),
+                HttpStatus.BAD_REQUEST.value(),
+                "Erro de validação",
+                mensagem
         );
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(corpo);
     }
