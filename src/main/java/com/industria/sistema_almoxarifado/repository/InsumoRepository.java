@@ -19,11 +19,11 @@ public interface InsumoRepository extends JpaRepository<Insumo, Integer> {
 
     List<Insumo> findByAtivoTrue();
 
-    // isso aqui e pra impedir as aberrações de serem nomeadas tipo " hineken "
+
     boolean existsByNomeIgnoreCase(String nome);
 
     // esse aqui e resenha, ele vai buscar os insumos ativos onde o saldo atual ou atingiu ou ta minimo
-    @Query("SELECT i FROM Insumo i WHERE i.ativo = true AND i.quantidadeAtual <= i.estoqueMinimo")
+    @Query("SELECT i FROM Insumo i WHERE i.ativo = true AND i.quantidadeAtual <= i.estoqueMinimo ORDER BY i.nome ASC")
     List<Insumo> buscarEstoqueAbaixoDoMinimo();
 
     Optional<Insumo> findByNomeIgnoreCase(String nome);
@@ -34,4 +34,8 @@ public interface InsumoRepository extends JpaRepository<Insumo, Integer> {
     @Query("SELECT i FROM Insumo i WHERE i.id =:id")
     Optional<Insumo> buscarPorIdComLock(@Param("id")Integer id);
 
+    boolean existsByFornecedor_Id(Integer fornecedorId);
+
+    @Query("SELECT i FROM Insumo i WHERE (:ativo IS NULL OR i.ativo = :ativo) AND (:nome IS NULL OR LOWER(i.nome) LIKE LOWER(CONCAT('%', :nome, '%'))) ORDER BY i.nome ASC")
+    List<Insumo> buscarComFiltros(@Param("ativo") Boolean ativo, @Param("nome") String nome);
 }

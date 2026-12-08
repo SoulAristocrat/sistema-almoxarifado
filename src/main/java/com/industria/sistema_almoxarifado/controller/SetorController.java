@@ -17,12 +17,12 @@ public class SetorController {
 
     private final SetorService setorService;
 
-    public SetorController(SetorService setorService) {
-        this.setorService = setorService;
+    public SetorController(SetorService setorService){
+        this.setorService=setorService;
     }
 
     @PostMapping
-    public ResponseEntity<SetorResponseDTO> salvar(@Valid @RequestBody SetorCreateRequestDTO dto) {
+    public ResponseEntity<SetorResponseDTO> salvar(@Valid @RequestBody SetorCreateRequestDTO dto){
         Setor setor = new Setor();
         setor.setNome(dto.nome());
         setor.setDescricao(dto.descricao());
@@ -32,8 +32,8 @@ public class SetorController {
     }
 
     @GetMapping
-    public ResponseEntity<List<SetorResponseDTO>> listarAtivos() {
-        List<SetorResponseDTO> setores = setorService.listarAtivos()
+    public ResponseEntity<List<SetorResponseDTO>> listarAtivos(@RequestParam(required = false) String ativo){
+        List<SetorResponseDTO> setores = setorService.listar(ativo)
                 .stream()
                 .map(SetorResponseDTO::fromEntity)
                 .toList();
@@ -41,14 +41,14 @@ public class SetorController {
     }
 
     @GetMapping("/{id}")
+    // esse @pathvariable guarda o ID que o ususario mandar la no http
     public ResponseEntity<SetorResponseDTO> buscarPorId(@PathVariable Integer id) {
         Setor setor = setorService.buscarPorId(id);
         return ResponseEntity.ok(SetorResponseDTO.fromEntity(setor));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<SetorResponseDTO> atualizar(@PathVariable Integer id,
-                                                      @Valid @RequestBody SetorUpdateRequestDTO dto) {
+    public ResponseEntity<SetorResponseDTO> atualizar(@PathVariable Integer id, @Valid @RequestBody SetorUpdateRequestDTO dto){
         Setor setor = new Setor();
         setor.setId(id);
         setor.setNome(dto.nome());
@@ -57,5 +57,11 @@ public class SetorController {
 
         Setor setorAtualizado = setorService.salvar(setor);
         return ResponseEntity.ok(SetorResponseDTO.fromEntity(setorAtualizado));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> excluir(@PathVariable Integer id) {
+        setorService.excluir(id);
+        return ResponseEntity.noContent().build();
     }
 }

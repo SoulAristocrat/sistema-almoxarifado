@@ -5,6 +5,7 @@ import com.industria.sistema_almoxarifado.repository.SetorRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.industria.sistema_almoxarifado.repository.MovimentacaoRepository;
 
 import java.util.List;
 import java.util.Optional;
@@ -14,6 +15,9 @@ public class SetorService {
 
     @Autowired
     private SetorRepository setorRepository;
+
+    @Autowired
+    private MovimentacaoRepository movimentacaoRepository;
 
     /**
      * Salva ou atualiza um setor aplicando as validações de nome único.
@@ -99,5 +103,29 @@ return setorRepository.save(setor);
         Setor setor = buscarPorId(id);
         setor.setAtivo(true);
         setorRepository.save(setor);
+    }
+
+    public List<Setor> listar(String ativo) {
+        if (ativo == null || ativo.equalsIgnoreCase("true")) {
+            return setorRepository.findByAtivoTrueOrderByIdAsc();
+        }
+        if (ativo.equalsIgnoreCase("false")) {
+            return setorRepository.findByAtivoFalseOrderByIdAsc();
+        }
+        if (ativo.equalsIgnoreCase("todos")) {
+            return setorRepository.findAllByOrderByIdAsc();
+        }
+        throw new IllegalArgumentException("Parâmetro 'ativo' inválido. Utilize true, false ou todos.");
+    }
+
+    @Transactional
+    public void excluir(Integer id) {
+        Setor setor = buscarPorId(id);
+        if (movimentacaoRepository.existsBySetor_Id(id)) {
+            setor.setAtivo(false);
+            setorRepository.save(setor);
+        } else {
+            setorRepository.delete(setor);
+        }
     }
 }

@@ -1,5 +1,6 @@
 package com.industria.sistema_almoxarifado.service;
 
+import com.industria.sistema_almoxarifado.exception.RecursoNaoEncontradoException;
 import com.industria.sistema_almoxarifado.model.Usuario;
 import com.industria.sistema_almoxarifado.repository.UsuarioRepository;
 import org.springframework.stereotype.Service;
@@ -32,10 +33,10 @@ public class UsuarioService {
 
         if (usuario.getId() == null) {
             if (usuarioRepository.existsByLogin(usuario.getLogin())) {
-                throw new IllegalArgumentException("Já existe um usuário cadastrado com o login '" + usuario.getLogin() + "'.");
+                throw new IllegalStateException("Login já cadastrado.");
             }
-            if (usuario.getSenha() == null || usuario.getSenha().isBlank()) {
-                throw new IllegalArgumentException("A senha é obrigatória para novos cadastros.");
+            if (usuario.getSenha() == null || usuario.getSenha().isBlank() || usuario.getSenha().length() < 8) {
+                throw new IllegalArgumentException("A senha é obrigatória e deve ter no mínimo 8 caracteres.");
             }
             if (usuario.getAtivo() == null) {
                 usuario.setAtivo(true);
@@ -45,21 +46,31 @@ public class UsuarioService {
 
             Optional<Usuario> usuarioExistente = usuarioRepository.findByLogin(usuario.getLogin());
             if (usuarioExistente.isPresent() && !usuarioExistente.get().getId().equals(usuario.getId())) {
-                throw new IllegalArgumentException("Já existe outro usuário utilizando o login '" + usuario.getLogin() + "'.");
+                throw new IllegalStateException("Login já cadastrado.");
             }
 
-            // Se o cliente não mandar uma senha nova, a que já está no banco fica preservada
-            if (usuario.getSenha() == null || usuario.getSenha().isBlank()) {
-                usuario.setSenha(usuarioBanco.getSenha());
-            }
+            // Contrato: PUT /api/usuarios/{id} não permite alterar senha
+            usuario.setSenha(usuarioBanco.getSenha());
 
-            // Se não informar o status na edição, mantém o que já está no banco
             if (usuario.getAtivo() == null) {
                 usuario.setAtivo(usuarioBanco.getAtivo());
             }
         }
 
         return usuarioRepository.save(usuario);
+    }
+
+    public List<Usuario> listar(String ativo) {
+        if (ativo == null || ativo.equalsIgnoreCase("true")) {
+            return usuarioRepository.findByAtivoTrueOrderByIdAsc();
+        }
+        if (ativo.equalsIgnoreCase("false")) {
+            return usuarioRepository.findByAtivoFalseOrderByIdAsc();
+        }
+        if (ativo.equalsIgnoreCase("todos")) {
+            return usuarioRepository.findAllByOrderByIdAsc();
+        }
+        throw new IllegalArgumentException("Parâmetro 'ativo' inválido. Utilize true, false ou todos.");
     }
 
     public List<Usuario> listarTodos() {
@@ -72,7 +83,7 @@ public class UsuarioService {
 
     public Usuario buscarPorId(Integer id) {
         return usuarioRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Usuário não encontrado para o ID: " + id));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Usuário não encontrado para o ID: " + id));
     }
 
     @Transactional

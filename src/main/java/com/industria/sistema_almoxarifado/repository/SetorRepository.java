@@ -15,4 +15,14 @@ public interface SetorRepository extends JpaRepository<Setor, Integer> {
     Boolean existsByNome(String nome);
 
     List<Setor> findByAtivoTrue();
+
+    Optional<Setor> findByNomeIgnoreCaseAndAtivoTrue(String nome);
+
+    boolean existsByNomeIgnoreCaseAndAtivoTrue(String nome);
+
+    List<Setor> findAllByOrderByIdAsc();
+
+    List<Setor> findByAtivoTrueOrderByIdAsc();
+
+    List<Setor> findByAtivoFalseOrderByIdAsc();
 }

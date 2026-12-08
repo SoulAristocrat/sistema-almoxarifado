@@ -14,7 +14,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/fornecedores")
 public class FornecedorController {
-
+    //conectando o controller ao service
     private final FornecedorService fornecedorService;
 
     public FornecedorController(FornecedorService fornecedorService) {
@@ -33,8 +33,8 @@ public class FornecedorController {
     }
 
     @GetMapping
-    public ResponseEntity<List<FornecedorResponseDTO>> listarAtivos() {
-        List<FornecedorResponseDTO> fornecedores = fornecedorService.listarAtivos()
+    public ResponseEntity<List<FornecedorResponseDTO>> listarAtivos(@RequestParam(required = false) String ativo) {
+        List<FornecedorResponseDTO> fornecedores = fornecedorService.listar(ativo)
                 .stream()
                 .map(FornecedorResponseDTO::fromEntity)
                 .toList();
@@ -59,5 +59,11 @@ public class FornecedorController {
 
         Fornecedor fornecedorAtualizado = fornecedorService.salvar(fornecedor);
         return ResponseEntity.ok(FornecedorResponseDTO.fromEntity(fornecedorAtualizado));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> excluir(@PathVariable Integer id) {
+        fornecedorService.excluir(id);
+        return ResponseEntity.noContent().build();
     }
 }

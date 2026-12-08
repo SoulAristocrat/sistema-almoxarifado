@@ -2,6 +2,7 @@ package com.industria.sistema_almoxarifado.controller;
 
 import com.industria.sistema_almoxarifado.dto.MovimentacaoRequestDTO;
 import com.industria.sistema_almoxarifado.dto.MovimentacaoResponseDTO;
+import com.industria.sistema_almoxarifado.enums.TipoMovimentacao;
 import com.industria.sistema_almoxarifado.model.Insumo;
 import com.industria.sistema_almoxarifado.model.Movimentacao;
 import com.industria.sistema_almoxarifado.model.Setor;
@@ -12,6 +13,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -53,11 +55,24 @@ public class MovimentacaoController {
     }
 
     @GetMapping
-    public ResponseEntity<List<MovimentacaoResponseDTO>> listarTodas() {
-        List<MovimentacaoResponseDTO> lista = movimentacaoService.listarTodas()
+    public ResponseEntity<List<MovimentacaoResponseDTO>> listarTodas(
+            @RequestParam(required = false) Integer insumoId,
+            @RequestParam(required = false) Integer setorId,
+            @RequestParam(required = false) Integer usuarioId,
+            @RequestParam(required = false) TipoMovimentacao tipo,
+            @RequestParam(required = false) LocalDate dataInicio,
+            @RequestParam(required = false) LocalDate dataFim) {
+        List<MovimentacaoResponseDTO> lista = movimentacaoService
+                .listar(insumoId, setorId, usuarioId, tipo, dataInicio, dataFim)
                 .stream()
                 .map(MovimentacaoResponseDTO::fromEntity)
                 .toList();
         return ResponseEntity.ok(lista);
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<MovimentacaoResponseDTO> buscarPorId(@PathVariable Integer id) {
+        Movimentacao mov = movimentacaoService.buscarPorId(id);
+        return ResponseEntity.ok(MovimentacaoResponseDTO.fromEntity(mov));
     }
 }
