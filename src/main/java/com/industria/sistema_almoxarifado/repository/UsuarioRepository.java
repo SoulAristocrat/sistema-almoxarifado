@@ -16,4 +16,9 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Integer> {
 
     List<Usuario> findByAtivoTrue();
 
+    List<Usuario> findAllByOrderByIdAsc();
+
+    List<Usuario> findByAtivoTrueOrderByIdAsc();
+
+    List<Usuario> findByAtivoFalseOrderByIdAsc();
 }

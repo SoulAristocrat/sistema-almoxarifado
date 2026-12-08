@@ -38,8 +38,10 @@ public class InsumoController {
     }
 
     @GetMapping
-    public ResponseEntity<List<InsumoResponseDTO>> listarTodos() {
-        List<InsumoResponseDTO> insumos = insumoService.listarAtivos()
+    public ResponseEntity<List<InsumoResponseDTO>> listarTodos(
+            @RequestParam(required = false) String ativo,
+            @RequestParam(required = false) String nome) {
+        List<InsumoResponseDTO> insumos = insumoService.listar(ativo, nome)
                 .stream()
                 .map(InsumoResponseDTO::fromEntity)
                 .toList();

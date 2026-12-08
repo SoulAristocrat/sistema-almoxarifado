@@ -15,4 +15,10 @@ public interface FornecedorRepository extends JpaRepository<Fornecedor, Integer>
     Boolean existsByCnpj(String cnpj);
 
     List<Fornecedor> findByAtivoTrue();
+
+    List<Fornecedor> findAllByOrderByIdAsc();
+
+    List<Fornecedor> findByAtivoTrueOrderByIdAsc();
+
+    List<Fornecedor> findByAtivoFalseOrderByIdAsc();
 }

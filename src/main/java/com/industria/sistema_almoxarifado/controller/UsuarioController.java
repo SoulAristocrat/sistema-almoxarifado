@@ -33,8 +33,8 @@ public class UsuarioController {
     }
 
     @GetMapping
-    public ResponseEntity<List<UsuarioResponseDTO>> listarAtivos() {
-        List<UsuarioResponseDTO> usuarios = usuarioService.listarAtivos()
+    public ResponseEntity<List<UsuarioResponseDTO>> listarAtivos(@RequestParam(required = false) String ativo) {
+        List<UsuarioResponseDTO> usuarios = usuarioService.listar(ativo)
                 .stream()
                 .map(UsuarioResponseDTO::fromEntity)
                 .toList();
