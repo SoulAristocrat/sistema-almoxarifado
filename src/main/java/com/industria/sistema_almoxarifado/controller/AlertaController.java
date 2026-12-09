@@ -18,7 +18,7 @@ public class AlertaController {
         this.insumoService = insumoService;
     }
 
-    @GetMapping("/estoque")
+    @GetMapping("/api/estoque")
     public ResponseEntity<List<AlertaEstoqueResponseDTO>> listarAlertasEstoque() {
         List<AlertaEstoqueResponseDTO> alertas = insumoService.listarEstoqueBaixo()
                 .stream()
