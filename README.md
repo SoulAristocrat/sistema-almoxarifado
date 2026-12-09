@@ -68,7 +68,7 @@ Configure as variáveis de ambiente na sua IDE (IntelliJ) ou terminal antes de i
 
 | Variável | Descrição | Valor Padrão |
 | :--- | :--- | :--- |
-| `DB_PASSWORD` | Senha do usuário `root` do MySQL | *(vazio)* |
+| `DB_PASSWORD` | Senha do usuário `root` do MySQL | *É vazia* |
 | `JWT_SECRET` | Chave secreta usada para assinar tokens JWT | `chave-secreta-almoxarifado-industria-bebidas-2026` |
 
 ### 4. Executando a Aplicação
