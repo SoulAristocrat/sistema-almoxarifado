@@ -7,6 +7,7 @@ import com.industria.sistema_almoxarifado.model.Usuario;
 import com.industria.sistema_almoxarifado.service.UsuarioService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -30,6 +31,12 @@ public class UsuarioController {
 
         Usuario novoUsuario = usuarioService.salvar(usuario);
         return ResponseEntity.status(201).body(UsuarioResponseDTO.fromEntity(novoUsuario));
+    }
+
+    @GetMapping("/me")
+    public ResponseEntity<UsuarioResponseDTO> buscarUsuarioLogado(Authentication authentication) {
+        Usuario usuarioLogado = (Usuario) authentication.getPrincipal();
+        return ResponseEntity.ok(UsuarioResponseDTO.fromEntity(usuarioLogado));
     }
 
     @GetMapping

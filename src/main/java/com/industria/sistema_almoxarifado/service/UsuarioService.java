@@ -14,6 +14,7 @@ import java.util.Optional;
 public class UsuarioService {
 
     private final UsuarioRepository usuarioRepository;
+    private final PasswordEncoder passwordEncoder;
 
     public UsuarioService(UsuarioRepository usuarioRepository, PasswordEncoder passwordEncoder) {
         this.usuarioRepository = usuarioRepository;
@@ -40,6 +41,7 @@ public class UsuarioService {
             if (usuario.getSenha() == null || usuario.getSenha().isBlank() || usuario.getSenha().length() < 8) {
                 throw new IllegalArgumentException("A senha é obrigatória e deve ter no mínimo 8 caracteres.");
             }
+            usuario.setSenha(passwordEncoder.encode(usuario.getSenha()));
             if (usuario.getAtivo() == null) {
                 usuario.setAtivo(true);
             }
@@ -100,13 +102,5 @@ public class UsuarioService {
         Usuario usuario = buscarPorId(id);
         usuario.setAtivo(true);
         usuarioRepository.save(usuario);
-    }
-
-    private final UsuarioRepository usuarioRepository;
-    private final PasswordEncoder passwordEncoder;
-
-    public UsuarioService(UsuarioRepository usuarioRepository, PasswordEncoder passwordEncoder) {
-        this.usuarioRepository = usuarioRepository;
-        this.passwordEncoder = passwordEncoder;
     }
 }

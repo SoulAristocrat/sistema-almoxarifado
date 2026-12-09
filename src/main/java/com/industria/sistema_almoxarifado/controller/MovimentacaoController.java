@@ -11,6 +11,7 @@ import com.industria.sistema_almoxarifado.service.MovimentacaoService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
@@ -27,17 +28,16 @@ public class MovimentacaoController {
     }
 
     @PostMapping
-    public ResponseEntity<MovimentacaoResponseDTO> registrar(@Valid @RequestBody MovimentacaoRequestDTO dto) {
+    public ResponseEntity<MovimentacaoResponseDTO> registrar(@Valid @RequestBody MovimentacaoRequestDTO dto,
+                                                             Authentication authentication) {
+        Usuario usuarioLogado = (Usuario) authentication.getPrincipal();
+
         Insumo insumo = new Insumo();
         insumo.setId(dto.insumoId());
 
-        // TODO: Na branch de segurança, substituir o ID 1 pelo usuário extraído do token JWT
-        Usuario usuario = new Usuario();
-        usuario.setId(1);
-
         Movimentacao movimentacao = new Movimentacao();
         movimentacao.setInsumo(insumo);
-        movimentacao.setUsuario(usuario);
+        movimentacao.setUsuario(usuarioLogado);
         movimentacao.setTipo(dto.tipo());
         movimentacao.setQuantidade(dto.quantidade());
         movimentacao.setDataMovimentacao(dto.dataMovimentacao());
