@@ -12,13 +12,14 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/alertas")
 public class AlertaController {
+
     private final InsumoService insumoService;
 
     public AlertaController(InsumoService insumoService) {
         this.insumoService = insumoService;
     }
 
-    @GetMapping("/api/estoque")
+    @GetMapping("/estoque")
     public ResponseEntity<List<AlertaEstoqueResponseDTO>> listarAlertasEstoque() {
         List<AlertaEstoqueResponseDTO> alertas = insumoService.listarEstoqueBaixo()
                 .stream()
