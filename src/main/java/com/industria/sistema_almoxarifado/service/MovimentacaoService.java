@@ -18,6 +18,8 @@ import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.List;
 
+// camada principal de regras de negocio do estoque
+// toda entrada e saida passa por aqui antes de tocar no banco
 @Service
 public class MovimentacaoService {
 
@@ -36,10 +38,12 @@ public class MovimentacaoService {
         this.usuarioRepository = usuarioRepository;
     }
 
+    // o transactional atualiza o saldo do insumo e grava no insumo
+    // so que se qualquer validação der errado o spring da um rollback e desfaz tudo antes de tocar no banco
     @Transactional
     public Movimentacao registrarMovimentacao(Movimentacao movimentacao) {
 
-        // 1. Validação de quantidade e tipo
+        // validação de quantidade e tipo pra entrada e saida
         if (movimentacao.getQuantidade() == null || movimentacao.getQuantidade().compareTo(BigDecimal.ZERO) <= 0) {
             throw new IllegalArgumentException("A quantidade deve ser maior que zero.");
         }
@@ -48,6 +52,7 @@ public class MovimentacaoService {
             throw new IllegalArgumentException("O tipo de movimentação é obrigatório ('ENTRADA' ou 'SAIDA').");
         }
 
+        // se o front n manda a data ai usa a do dia de hoooooje
         LocalDate dataMov = movimentacao.getDataMovimentacao() != null
                 ? movimentacao.getDataMovimentacao()
                 : LocalDate.now();
@@ -56,7 +61,7 @@ public class MovimentacaoService {
             throw new IllegalArgumentException("A data da movimentação não pode ser futura.");
         }
 
-        // 2. Validação da presença do Insumo e Usuário
+        // valida a presença de insumo e usuario
         if (movimentacao.getInsumo() == null || movimentacao.getInsumo().getId() == null) {
             throw new IllegalArgumentException("O insumo deve ser informado corretamente.");
         }
@@ -65,7 +70,8 @@ public class MovimentacaoService {
             throw new IllegalArgumentException("O usuário responsável deve ser informado.");
         }
 
-        // 3. Busca e validação de status do Insumo e Usuário
+        // busca a validação de status do insumo e usuario
+        // alem de buscar com lock pessimista e impedir o " race condition "
         Insumo insumo = insumoRepository.buscarPorIdComLock(movimentacao.getInsumo().getId())
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Insumo não encontrado."));
 
@@ -88,7 +94,7 @@ public class MovimentacaoService {
             throw new IllegalStateException("Usuário inativo não pode registrar movimentações.");
         }
 
-        // 4. Cálculo de saldo conforme o tipo da movimentação
+        // calculo de saldo dependendo do tipo de movimentação ( entrada ou saida )
         BigDecimal saldoAnterior = insumo.getQuantidadeAtual() != null
                 ? insumo.getQuantidadeAtual()
                 : BigDecimal.ZERO;
@@ -135,11 +141,11 @@ public class MovimentacaoService {
             throw new IllegalArgumentException("Tipo de movimentação inválido. Utilize 'ENTRADA' ou 'SAIDA'.");
         }
 
-        // 5. Atualização do saldo no Insumo
+        // atualiza o saldo no insumo
         insumo.setQuantidadeAtual(saldoAtual);
         insumoRepository.save(insumo);
 
-        // 6. Preenchimento automático dos dados da Movimentação
+        // preenchimento automatico dos dados de movimentação
         movimentacao.setId(null);
         movimentacao.setInsumo(insumo);
         movimentacao.setUsuario(usuario);
@@ -148,7 +154,7 @@ public class MovimentacaoService {
         movimentacao.setDataMovimentacao(dataMov);
         movimentacao.setDataRegistro(OffsetDateTime.now());
 
-        // 7. Persistência no banco
+        // salva no banco
         return movimentacaoRepository.save(movimentacao);
     }
 

@@ -53,7 +53,7 @@ public class UsuarioService {
                 throw new IllegalStateException("Login já cadastrado.");
             }
 
-            // Contrato: PUT /api/usuarios/{id} não permite alterar senha
+            // segundo o contrato /api/usuario/{id} n pode deixar trocar a senha
             usuario.setSenha(usuarioBanco.getSenha());
 
             if (usuario.getAtivo() == null) {
