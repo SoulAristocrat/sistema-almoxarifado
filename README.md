@@ -82,7 +82,7 @@ A API estará disponível em `http://localhost:8080`.
 
 ### 5. Credenciais Iniciais
 Ao iniciar com o banco vazio, o sistema cria automaticamente:
-- **Login:** `admin`
+- **Login:** `gabriel`
 - **Senha:** `admin123`
 
 ---
