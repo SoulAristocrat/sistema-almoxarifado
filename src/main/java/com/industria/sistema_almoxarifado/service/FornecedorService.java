@@ -32,7 +32,7 @@ public class FornecedorService {
             throw new IllegalArgumentException("O CNPJ do fornecedor é obrigatório.");
         }
 
-        // Remove pontos, barra, traço e espaços, deixando só os 14 números
+        // tira ponto barra traço e espaços, ai deixa só os 14 numeros do CNPJ
         String cnpjLimpo = fornecedor.getCnpj().replaceAll("\\D", "");
         if (cnpjLimpo.length() != 14) {
             throw new IllegalArgumentException("O CNPJ deve conter exatamente 14 dígitos numéricos.");
