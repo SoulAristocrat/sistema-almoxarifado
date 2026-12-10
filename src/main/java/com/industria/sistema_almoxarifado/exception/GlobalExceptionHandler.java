@@ -13,14 +13,15 @@ import java.time.OffsetDateTime;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    // Formato padronizado do JSON de erro exigido pelo contrato
+    // esse e o formato JSON pedido no contrato
     public record ErroResponse(
             int status,
             String mensagem,
             OffsetDateTime timestamp
     ) {}
 
-    // 400 Bad Request: validações de entrada e parâmetros inválidos
+
+    // 400 bad request, validação de entrada e de parametros que tao invalidos
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<ErroResponse> tratarArgumentoInvalido(IllegalArgumentException ex) {
         ErroResponse corpo = new ErroResponse(
@@ -47,7 +48,7 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(corpo);
     }
 
-    // 400 Bad Request: JSON malformado ou Enum inválido
+    // 400 Bad Request: JSON MAL INFORMADO OU O ENUM TA ERRADO
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ErroResponse> tratarJsonInvalido(HttpMessageNotReadableException ex) {
         ErroResponse corpo = new ErroResponse(
@@ -58,7 +59,7 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(corpo);
     }
 
-    // 400 Bad Request: tipo inválido em parâmetros de URL (ex: data ou enum malformado)
+    // 400 Bad Request: os tipos invalidos, por ex a data ou o enum ta errado/ esquisito
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<ErroResponse> tratarParametroInvalido(MethodArgumentTypeMismatchException ex) {
         ErroResponse corpo = new ErroResponse(
@@ -69,7 +70,7 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(corpo);
     }
 
-    // 404 Not Found: recurso não encontrado por ID
+    // 404 Not Found: num encontrou pelo ID
     @ExceptionHandler(RecursoNaoEncontradoException.class)
     public ResponseEntity<ErroResponse> tratarNaoEncontrado(RecursoNaoEncontradoException ex) {
         ErroResponse corpo = new ErroResponse(
@@ -80,7 +81,7 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(corpo);
     }
 
-    // 409 Conflict: duplicidade, estoque insuficiente ou registro inativo
+    // 409 Conflict: duplicado ou o estoque n e suficiente
     @ExceptionHandler(IllegalStateException.class)
     public ResponseEntity<ErroResponse> tratarEstadoInvalido(IllegalStateException ex) {
         ErroResponse corpo = new ErroResponse(
@@ -91,7 +92,7 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(corpo);
     }
 
-    // 500 Internal Server Error: falha inesperada sem expor detalhes internos
+    // 500 Internal Server Error: falha inesperada
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErroResponse> tratarErroInterno(Exception ex) {
         ErroResponse corpo = new ErroResponse(
