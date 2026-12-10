@@ -6,6 +6,8 @@ import jakarta.persistence.*;
 @Table(name = "fornecedor")
 public class Fornecedor {
 
+    // seguindo o banco de dados
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
