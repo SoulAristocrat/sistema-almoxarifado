@@ -1,10 +1,10 @@
 # Sistema de Almoxarifado — Indústria de Bebidas (API REST)
 
-API RESTful desenvolvida em **Java 17** e **Spring Boot** para o gerenciamento de estoque, cadastros auxiliares, rastreabilidade de movimentações e alertas de estoque crítico de uma indústria de bebidas.
+API REST desenvolvida em **Java 17** e **Spring Boot** para o gerenciamento de estoque, cadastros auxiliares, rastreabilidade de movimentações e alertas de estoque crítico de uma indústria de bebidas.
 
 ---
 
-## Tecnologias Utilizadas
+## O que foi usado???
 
 - **Linguagem:** Java 17
 - **Framework:** Spring Boot (Web MVC, Data JPA, Validation, Security)
@@ -84,6 +84,10 @@ A API estará disponível em `http://localhost:8080`.
 Ao iniciar com o banco vazio, o sistema cria automaticamente:
 - **Login:** `gabriel`
 - **Senha:** `admin123`
+
+---
+
+Lembrando que, esse sistema é so o back-end, então vai ter que testar usando o POSTMAN por exemplo.
 
 ---
 
